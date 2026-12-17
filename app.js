@@ -273,6 +273,9 @@ function backup() {
   g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
 }
 const ro = new ResizeObserver(() => { place(); MAP && MAP.resize(); }); ro.observe(app);
+// 키보드·자동 스크롤로 화면 틀이 밀리면 바로 되돌림
+app.addEventListener('scroll', () => { if (app.scrollTop || app.scrollLeft) { app.scrollTop = 0; app.scrollLeft = 0; } });
+window.addEventListener('scroll', () => { if (window.scrollY) window.scrollTo(0, 0); });
 
 /* ---------- 시작 ---------- */
 (async function start() {

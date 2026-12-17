@@ -8,7 +8,7 @@ const P = C.loadPlaces(doc).places;
 ok('데이터 79곳·고유 id·좌표 범위', () => {
   assert.strictEqual(P.length, 79);
   assert.strictEqual(new Set(P.map(p => p.id)).size, 79);
-  assert.strictEqual(P.filter(p => p.lat).length, 58);
+  assert.strictEqual(P.filter(p => p.lat).length, 60);
 });
 
 ok('기준1 필터 조합 결과가 직접 센 값과 일치 (종류×동네×보기×검색 전부)', () => {

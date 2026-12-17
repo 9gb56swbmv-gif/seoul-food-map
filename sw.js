@@ -1,5 +1,5 @@
 // 오프라인용: 앱 파일·가게 정보는 '인터넷 먼저, 안 되면 저장본', 외부 라이브러리는 '저장본 먼저'
-const V = 'seoulmap-v1';
+const V = 'seoulmap-v2';
 const SHELL = ['./', 'index.html', 'app.js', 'core.js', 'places.json', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const LIBS = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL).then(() => Promise.all(LIBS.map(u => c.add(new Request(u, { mode: 'cors' })).catch(() => {}))))).then(() => self.skipWaiting())));

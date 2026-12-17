@@ -12,8 +12,8 @@ const GL = {
 const icon = (t, s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24">${GL[t]}</svg>`;
 // 지도 배경 공급자: 바꾸려면 이 두 줄만 고치면 됨
 const TILE = {
-  url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-  attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+  url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'
 };
 
 let P = [], recs = {};
@@ -65,7 +65,7 @@ let MAP;
 function leafletMap() {
   const m = L.map('map', { zoomControl: false, attributionControl: false, minZoom: 10, maxZoom: 19 }).setView([37.553, 126.99], 13);
   L.control.attribution({ position: 'topright', prefix: false }).addTo(m);
-  L.tileLayer(TILE.url, { attribution: TILE.attr, subdomains: 'abcd', maxZoom: 20, detectRetina: true }).addTo(m);
+  L.tileLayer(TILE.url, { attribution: TILE.attr, maxZoom: 19 }).addTo(m);
   const layer = L.layerGroup().addTo(m);
   let last = [];
   function pin(p) {

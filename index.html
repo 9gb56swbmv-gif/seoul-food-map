@@ -48,6 +48,8 @@ button{cursor:pointer}
 
 /* Leaflet 핀 */
 .leaflet-container{background:var(--land);font:inherit}
+.leaflet-tile-pane{filter:saturate(.6) brightness(1.03) contrast(.95)}
+@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(.9) hue-rotate(180deg) saturate(.5) brightness(.95)}}
 .leaflet-top{top:calc(env(safe-area-inset-top,0px) + 108px)}
 .leaflet-control-attribution{font-size:11px;background:color-mix(in srgb,var(--bg) 80%,transparent)!important;color:var(--mute)}
 .leaflet-control-attribution a{color:var(--mute)}

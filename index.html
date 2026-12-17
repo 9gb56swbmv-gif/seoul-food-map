@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>서울 맛집·카페 지도</title>
+<meta name="description" content="요즘 서울에서 유행하는 음식점과 카페를 모은 지도. 별점·메모·가봤어요·찜은 내 기기에 저장됩니다.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15171a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="맛집지도">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#1a1c1f,#f1f2f4);--mute:light-dark(#6b7078,#9ca2ab);--line:light-dark(#eceef1,#2a2e34);--soft:light-dark(#f4f5f7,#1f2226);--land:light-dark(#f2efe9,#1b1e22);--water:light-dark(#a8d3f3,#27445c);--food:#ff5a36;--cafe:#9a6440;--sel:#1b2a6b;--heart:#ff3b6b;--shadow:0 6px 24px rgba(0,0,0,.14)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.01em;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#app{position:fixed;inset:0;overflow:hidden;background:var(--land)}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:var(--land)}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0;z-index:1000;pointer-events:none}
+.top>*{pointer-events:auto}
+.search{display:flex;align-items:center;gap:10px;height:50px;padding:0 6px 0 16px;background:var(--bg);border-radius:14px;box-shadow:var(--shadow);max-width:560px}
+.search svg{flex:none;color:var(--mute)}
+#q{flex:1;border:0;background:none;height:100%;font-size:16px;outline:none}
+#q::placeholder{color:var(--mute)}
+#qx{border:0;background:none;width:40px;height:40px;color:var(--mute);font-size:20px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.08);display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.gap{flex:none;width:1px;background:var(--line);margin:6px 2px}
+.ctrl{position:absolute;right:12px;z-index:1000;display:flex;flex-direction:column;background:var(--bg);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.ctrl button{width:44px;height:44px;border:0;background:none;font-size:20px;font-weight:500;color:var(--ink)}
+.ctrl button+button{border-top:1px solid var(--line)}
+.toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 120px);transform:translateX(-50%);z-index:1100;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;max-width:calc(100% - 32px);box-shadow:var(--shadow)}
+
+/* Leaflet 핀 */
+.leaflet-container{background:var(--land);font:inherit}
+.leaflet-top{top:calc(env(safe-area-inset-top,0px) + 108px)}
+.leaflet-control-attribution{font-size:11px;background:color-mix(in srgb,var(--bg) 80%,transparent)!important;color:var(--mute)}
+.leaflet-control-attribution a{color:var(--mute)}
+.pw{background:none;border:0}
+.mk{position:relative;width:28px;height:28px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);display:grid;place-items:center;color:#fff}
+.mk.o{width:22px;height:22px;margin:3px;background:var(--bg);border:2.5px dashed var(--c);box-shadow:none}
+.mk.b::after{content:"";position:absolute;right:-4px;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--sel);border:2px solid #fff}
+.mk.s::before{content:"";position:absolute;left:-4px;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--heart);border:2px solid #fff}
+.lb{position:absolute;left:32px;top:4px;white-space:nowrap;font-size:13px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land);pointer-events:none}
+.sp{position:relative;width:40px;height:52px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.sp .lb{left:50%;top:54px;transform:translateX(-50%);font-size:14px;font-weight:800}
+
+/* 아래 시트 */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:1001;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -6px 28px rgba(0,0,0,.14);display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform;max-width:640px;margin:0 auto}
+.sheet.drag{transition:none}
+.grab{flex:none;padding:8px 20px 6px;touch-action:none;cursor:grab}
+.grab::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.hd{display:flex;align-items:center;gap:10px}
+.hd h1{font-size:20px;line-height:1.25;font-weight:700;margin:0}
+.hd p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.hd button{flex:none;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600}
+.body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 20px)}
+
+.items{list-style:none;margin:0;padding:0}
+.items li+li{border-top:1px solid var(--line)}
+.it{width:100%;border:0;background:none;text-align:start;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;min-height:68px}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.ic.o{background:var(--soft)!important;border:2px solid currentColor}
+.nm{display:block;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn{display:block;font-size:14px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:2px;flex-wrap:wrap}
+.bd{font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;background:var(--soft);color:var(--mute)}
+.bd.w{background:light-dark(#fff4d6,#3a3016);color:light-dark(#8a5a00,#f3c969)}
+.rt{font-size:14px;font-weight:700;color:#f5a623;text-align:end}
+.rt .h{color:var(--heart)}
+.it.on{background:var(--soft);margin:0 -16px;padding:12px 16px;width:calc(100% + 32px)}
+.none{color:var(--mute);padding:28px 0;text-align:center}
+.foot{color:var(--mute);font-size:13px;line-height:1.55;margin:18px 0 0}
+.bk{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.bk button,.bk label{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600;display:inline-flex;align-items:center;cursor:pointer}
+.bk input{display:none}
+.kind{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:6px;padding:1px 7px;vertical-align:1px}
+.ad{color:var(--mute);font-size:14px;margin:2px 0 12px}
+.ban{font-size:14px;border-radius:12px;padding:10px 12px;margin:0 0 12px;background:light-dark(#fff4d6,#3a3016);color:light-dark(#6e4800,#f3d58a)}
+.menu{background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.menu ul{list-style:none;margin:8px 0 0;padding:0;font-size:15px}
+.menu li{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.menu li span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts a,.acts button{height:48px;border-radius:12px;border:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;text-decoration:none}
+.k{background:#fee500;color:#191919}
+.n{background:#03c75a;color:#fff}
+.tg{background:var(--soft);color:var(--ink)}
+#been[aria-pressed=true]{background:var(--sel);color:#fff}
+#save[aria-pressed=true]{background:var(--heart);color:#fff}
+.lab{font-size:13px;color:var(--mute);font-weight:600;margin:18px 0 4px}
+.stars{display:flex;gap:2px}
+.stars button{border:0;background:none;font-size:30px;line-height:1;width:44px;height:44px;color:var(--line)}
+.stars button.on{color:#f5a623}
+textarea{width:100%;min-height:72px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px;resize:vertical}
+.src{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="map" aria-label="서울 맛집·카페 지도"></div>
+
+<div class="top">
+<label class="search">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<input id="q" type="search" placeholder="가게, 동네, 메뉴 검색" aria-label="검색" autocomplete="off" enterkeyhint="search">
+<button id="qx" type="button" aria-label="검색어 지우기" hidden>×</button>
+</label>
+<div class="chips" id="chips" role="toolbar" aria-label="필터">
+<button class="chip" data-f="all" aria-pressed="true">전체</button>
+<button class="chip" data-f="음식점" aria-pressed="false"><i style="background:var(--food)"></i>음식점</button>
+<button class="chip" data-f="카페" aria-pressed="false"><i style="background:var(--cafe)"></i>카페</button>
+<button class="chip" data-s="new" aria-pressed="false">안 가본 곳</button>
+<button class="chip" data-s="saved" aria-pressed="false"><i style="background:var(--heart)"></i>찜한 곳</button>
+<span class="gap"></span>
+<button class="chip" data-g="성수" aria-pressed="false">성수</button>
+<button class="chip" data-g="연남" aria-pressed="false">연남·망원</button>
+<button class="chip" data-g="서촌" aria-pressed="false">서촌·북촌·안국</button>
+<button class="chip" data-g="을지로" aria-pressed="false">을지로·명동·익선</button>
+<button class="chip" data-g="한남" aria-pressed="false">한남·용산</button>
+</div>
+</div>
+
+<div class="ctrl" id="ctrl"><button id="zin" aria-label="확대">+</button><button id="zout" aria-label="축소">−</button><button id="zfit" aria-label="전체 보기" style="font-size:15px">⤢</button></div>
+<div class="toast" id="toast" hidden></div>
+
+<section class="sheet" id="sheet" aria-label="가게 목록">
+<div class="grab" id="grab">
+<div class="hd"><div style="flex:1"><h1 id="ttl">서울 맛집·카페 지도</h1><p id="sum">불러오는 중…</p></div><button id="tog" type="button">목록 펼치기</button></div>
+</div>
+<div class="body" id="body"><p class="none">가게 정보를 불러오는 중이에요.</p></div>
+</section>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -8,7 +8,7 @@ AI 사단 HQ-17 결과물이고, 원탁회의 결론(PWA + Leaflet + OpenStreetM
 | 파일 | 하는 일 | 누가 고치나 |
 |---|---|---|
 | `places.json` | 가게 정보 (이름·종류·동네·메뉴·주소·좌표·출처) | AI가 추가·수정 |
-| `index.html` · `app.js` | 화면 | Claude |
+| `index.html` · `app.js` | 화면 (app.js·core.js를 고치면 index.html의 `?v=` 숫자와 sw.js의 `V`도 올리기) | Claude |
 | `core.js` | 필터·중복 정리·백업 검사 규칙 | Claude |
 | `sw.js` · `manifest.webmanifest` · `icons/` | 홈 화면 앱·오프라인 | 고칠 일 거의 없음 |
 | `tests/core.test.js` | 합격 기준 시험 | Claude·코덱스 |
